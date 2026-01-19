@@ -5,6 +5,23 @@ The system captures visual information and translates it into **touch-based feed
 
 ---
 
+## Contents
+- [Purpose](#purpose)
+- [From Vision to Touch](#from-vision-to-touch)
+- [Concept](#concept)
+- [System Architecture](#system-architecture)
+- [Hardware](#hardware)
+- [Pinout](#pinout)
+- [Key Features](#key-features)
+- [Interaction Model](#interaction-model)
+- [Memory Management](#memory-management)
+- [Applications](#applications)
+- [Disclaimer](#disclaimer)
+- [License](#license)
+- [Contributing](#contributing--get-involved)
+
+---
+
 ## ♿ Purpose
 
 HandSight converts visual intensity information into **touch-based feedback**, helping users perceive scenes non-visually.  
