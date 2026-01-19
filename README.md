@@ -94,3 +94,25 @@ HandSight is an experimental assistive technology prototype.
 
 MIT License
 
+---
+
+## Contributing / Get Involved
+
+HandSight is an open-source project aimed at improving accessibility for blind and visually impaired users.  
+
+We welcome contributions, improvements, and ideas from the community. Whether it's:
+
+- Optimizing the touch-based feedback system  
+- Enhancing the camera processing algorithms  
+- Improving the hardware design  
+- Translating documentation into other languages  
+
+Your contributions will help make HandSight more effective, accessible, and versatile.  
+
+If you want to contribute:
+
+1. Fork this repository  
+2. Make your changes in a separate branch  
+3. Submit a pull request with a clear description of your improvements  
+
+By collaborating, you are helping advance assistive technology and making HandSight available to more people who need it.
