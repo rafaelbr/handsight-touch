@@ -26,35 +26,25 @@ The user interacts via touch on a screen, while the system conveys the underlyin
 
 ## 🧩 System Architecture
 
-Camera (Visual Scene)
-↓
-JPEG Capture
-↓
-Grayscale Conversion
-↓
-Downscaling
-↓
-Sharpness Selection (Laplacian Variance)
-↓
-Histogram Normalization
-↓
-Touch-Based Local Sampling
-↓
-Discrete Intensity Encoding
-↓
-PWM Output
-↓
-Vibratory Feedback
+1.	Camera (Visual Scene)
+2.	JPEG Capture
+3.	Grayscale Conversion
+4.	Downscaling
+5.	Sharpness Selection (Laplacian Variance)
+6.	Histogram Normalization
+7.	Touch-Based Local Sampling
+8.	Discrete Intensity Encoding
+9.	PWM Output
+10.	Vibratory Feedback
 
 ---
 
 ## 🛠️ Hardware
 
 - **ESP32-S3 CAM development board**
-- Camera module (compatible with ESP32-S3)
-- 320×240 TFT touchscreen (used for touch-based exploration)
+- Display module TFT LCD 2.4” ILI9341 with touchscreen (used for touch-based exploration)
 - Push button (scene capture)
-- Vibration motor (LRA or similar) for tactile feedback
+- Vibration motor for tactile feedback
 
 ---
 
@@ -90,7 +80,6 @@ Vibratory Feedback
 
 - Assistive technology for blind users
 - Sensory substitution research
-- Human–machine interfaces
 - Educational tactile systems
 
 ---
