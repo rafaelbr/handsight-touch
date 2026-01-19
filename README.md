@@ -72,9 +72,34 @@ The user interacts via touch on a screen, while the system conveys the underlyin
 
 The diagram below shows the electrical connections used in the HandSight prototype, including the ESP32-S3 CAM, TFT touchscreen, Pushbutton and vibration output.
 
-![HandSight Circuit Diagram](images/circuit_diagram.png)
+| **TFT LCD + Touch** |                |
+| ------------------- | -------------- |
+| Nome do Pino        | GPIO / Conexão |
+| SDI (MOSI)          | 38             |
+| SDO (MISO)          | 40             |
+| SCK                 | 39             |
+| CS                  | 21             |
+| DC                  | 47             |
+| RESET               | 3.3V           |
+| LED                 | 3.3V           |
+| T_CS                | 41             |
+| T_CLK               | 39             |
+| T_DIN               | 38             |
+| T_DO                | 40             |
+| T_IRQ               | —              |
+| GND                 | GND            |
 
-This circuit represents the reference hardware configuration used for development and testing.
+| **Push Button** |                |
+| --------------- | -------------- |
+| Nome do Pino    | GPIO / Conexão |
+| Button Input    | 1              |
+| GND             | GND            |
+
+| **Vibracall** |                |
+| ------------- | -------------- |
+| Nome do Pino  | GPIO / Conexão |
+| PWM Output    | 42             |
+| GND           | GND            |
 
 ---
 
