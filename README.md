@@ -7,7 +7,7 @@ The system captures visual information and translates it into **touch-based feed
 
 ## ♿ Purpose
 
-HandSight bridges the gap between vision and perception by converting visual intensity information into **touch-based feedback**.  
+HandSight converts visual intensity information into **touch-based feedback**, helping users perceive scenes non-visually.  
 The user explores a scene through touch, while the system provides corresponding **vibratory feedback**, allowing perception of visual structures via non-visual modalities.
 
 ---
