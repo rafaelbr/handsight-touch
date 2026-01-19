@@ -85,7 +85,7 @@ The user interacts via touch on a screen, while the system conveys the underlyin
 
 ---
 
-## 🔌 HandSight Pinout
+## 🔌 Pinout
 
 The following diagram shows the pinout configuration used in the HandSight prototype, including the ESP32-S3 CAM, TFT touchscreen, pushbutton, and vibration output.
 
