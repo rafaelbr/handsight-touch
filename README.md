@@ -12,6 +12,22 @@ The user explores a scene through touch, while the system provides corresponding
 
 ---
 
+## 👁️ From Vision to Touch
+
+The comparison below illustrates how a visual scene is transformed into a perceptible representation by the system.
+
+### Original Visual Scene
+![Original Scene](images/scene_original.jpg)
+
+### HandSight Perceptual Representation
+![HandSight Perception](images/scene_handsight.png)
+
+In the HandSight representation, visual intensity is mapped into discrete levels that are accessed through touch and conveyed via vibratory feedback.
+
+> Note: The HandSight output is a conceptual visualization intended to illustrate the information accessible through touch and vibration, not a direct visual experience.
+
+---
+
 ## 🧠 Concept
 
 HandSight follows a **sensory substitution** approach:
