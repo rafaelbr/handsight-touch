@@ -68,38 +68,34 @@ The user interacts via touch on a screen, while the system conveys the underlyin
 
 ---
 
-## 🔌 Circuit Diagram
+## 🔌 HandSight Pinout
 
-The diagram below shows the electrical connections used in the HandSight prototype, including the ESP32-S3 CAM, TFT touchscreen, Pushbutton and vibration output.
+The following diagram shows the pinout configuration used in the HandSight prototype, including the ESP32-S3 CAM, TFT touchscreen, pushbutton, and vibration output.
 
-| **TFT LCD + Touch** |                |
-| ------------------- | -------------- |
-| Nome do Pino        | GPIO / Conexão |
-| SDI (MOSI)          | 38             |
-| SDO (MISO)          | 40             |
-| SCK                 | 39             |
-| CS                  | 21             |
-| DC                  | 47             |
-| RESET               | 3.3V           |
-| LED                 | 3.3V           |
-| T_CS                | 41             |
-| T_CLK               | 39             |
-| T_DIN               | 38             |
-| T_DO                | 40             |
-| T_IRQ               | —              |
-| GND                 | GND            |
+| **Component**       | **Pin Name** | **GPIO / Connection** |
+| ------------------- | ------------ | --------------------- |
+| **TFT LCD + Touch** | SDI (MOSI)   | 38                    |
+|                     | SDO (MISO)   | 40                    |
+|                     | SCK          | 39                    |
+|                     | CS           | 21                    |
+|                     | DC           | 47                    |
+|                     | RESET        | 3.3V                  |
+|                     | LED          | 3.3V                  |
+|                     | T_CS         | 41                    |
+|                     | T_CLK        | 39                    |
+|                     | T_DIN        | 38                    |
+|                     | T_DO         | 40                    |
+|                     | T_IRQ        | —                     |
+|                     | GND          | GND                   |
+| **Push Button**     | Button Input | 1                     |
+|                     | GND          | GND                   |
+| **Vibration Motor** | PWM Output   | 42                    |
+|                     | GND          | GND                   |
 
-| **Push Button** |                |
-| --------------- | -------------- |
-| Nome do Pino    | GPIO / Conexão |
-| Button Input    | 1              |
-| GND             | GND            |
-
-| **Vibracall** |                |
-| ------------- | -------------- |
-| Nome do Pino  | GPIO / Conexão |
-| PWM Output    | 42             |
-| GND           | GND            |
+> **Note:**  
+> - The SPI bus is shared between the TFT display and the touchscreen.  
+> - The pushbutton is configured with an internal pull-up resistor.  
+> - If the vibration motor draws more current than the ESP32-S3 GPIO can safely supply, an external driver should be used to prevent damage.
 
 ---
 
