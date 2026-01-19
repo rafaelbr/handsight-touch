@@ -68,6 +68,16 @@ The user interacts via touch on a screen, while the system conveys the underlyin
 
 ---
 
+## 🔌 Circuit Diagram
+
+The diagram below shows the electrical connections used in the HandSight prototype, including the ESP32-S3 CAM, TFT touchscreen, Pushbutton and vibration output.
+
+![HandSight Circuit Diagram](images/circuit_diagram.png)
+
+This circuit represents the reference hardware configuration used for development and testing.
+
+---
+
 ## ⚙️ Key Features
 
 - Automatic sharpest-frame selection
