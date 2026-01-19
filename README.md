@@ -96,7 +96,7 @@ MIT License
 
 ---
 
-## Contributing / Get Involved
+## 🤝 Contributing / Get Involved
 
 HandSight is an open-source project aimed at improving accessibility for blind and visually impaired users.  
 
