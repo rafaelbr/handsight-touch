@@ -86,7 +86,7 @@ The user interacts via touch on a screen, while the system conveys the underlyin
 
 ## ⚠️ Disclaimer
 
-HandSight is an experimental assistive technology prototype and is not intended to replace certified mobility or navigation aids.
+HandSight is an experimental assistive technology prototype.
 
 ---
 
