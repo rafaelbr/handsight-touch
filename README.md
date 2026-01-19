@@ -14,7 +14,6 @@ The system captures visual information and translates it into **touch-based feed
 - [Pinout](#pinout)
 - [Key Features](#key-features)
 - [Interaction Model](#interaction-model)
-- [Memory Management](#memory-management)
 - [Applications](#applications)
 - [Disclaimer](#disclaimer)
 - [License](#license)
@@ -133,14 +132,6 @@ The following diagram shows the pinout configuration used in the HandSight proto
 1. The user touches the screen to explore the scene
 2. HandSight reads the touched region and computes its visual intensity
 3. The system provides **vibratory feedback** proportional to the local intensity
-
----
-
-## 🧠 Memory Management
-
-- Image buffers allocated in PSRAM
-- Temporary RGB buffers freed immediately
-- Processing performed on downscaled images
 
 ---
 
