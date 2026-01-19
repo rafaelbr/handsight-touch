@@ -122,10 +122,10 @@ HandSight is an open-source project aimed at improving accessibility for blind a
 
 We welcome contributions, improvements, and ideas from the community. Whether it's:
 
+- Helping spread awareness of the project
 - Optimizing the touch-based feedback system  
 - Enhancing the camera processing algorithms  
 - Improving the hardware design  
-- Translating documentation into other languages  
 
 Your contributions will help make HandSight more effective, accessible, and versatile.  
 
