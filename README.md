@@ -115,4 +115,4 @@ If you want to contribute:
 2. Make your changes in a separate branch  
 3. Submit a pull request with a clear description of your improvements  
 
-By collaborating, you are helping advance assistive technology and making HandSight available to more people who need it.
+By collaborating, you are helping advance assistive technology and making HandSight available to people who need it.
