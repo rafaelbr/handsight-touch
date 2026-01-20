@@ -1,7 +1,7 @@
 # HandSight
 
-**HandSight** is an assistive sensory system designed for **blind and visually impaired users**.  
-The system captures visual information and translates it into **touch-based feedback**, enabling non-visual spatial perception through active exploration.
+**HandSight** is an open-source project aimed at improving accessibility for **blind and visually impaired users**. 
+The device captures visual information and translates it into **touch-based feedback**, enabling non-visual spatial perception through active exploration.
 
 ---
 
@@ -17,7 +17,6 @@ The system captures visual information and translates it into **touch-based feed
 - [Applications](#applications)
 - [Disclaimer](#disclaimer)
 - [License](#license)
-- [Contributing](#contributing--get-involved)
 
 ---
 
@@ -152,26 +151,3 @@ HandSight is an experimental assistive technology prototype.
 ## 📄 License
 
 MIT License
-
----
-
-## 🤝 Contributing / Get Involved
-
-HandSight is an open-source project aimed at improving accessibility for blind and visually impaired users.  
-
-We welcome contributions, improvements, and ideas from the community. Whether it's:
-
-- Helping spread awareness of the project
-- Optimizing the touch-based feedback system  
-- Enhancing the camera processing algorithms  
-- Improving the hardware design  
-
-Your contributions will help make HandSight more effective, accessible, and versatile.  
-
-If you want to contribute:
-
-1. Fork this repository  
-2. Make your changes in a separate branch  
-3. Submit a pull request with a clear description of your improvements  
-
-By collaborating, you are helping advance assistive technology and making HandSight available to people who need it.
