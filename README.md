@@ -39,7 +39,8 @@ The comparison below illustrates how a visual scene is transformed into a percep
 
 In both HandSight representations, visual intensity is mapped into discrete levels that are accessed through touch and conveyed via vibratory feedback.  
 The stylus-based interaction provides higher spatial precision, resulting in a more detailed perceptual representation.
-
+Explore how visual scenes are transformed into tactile representations. You can **test your own images using the Handsight HTML simulation** at:  
+https://rafaelbr.github.io/handsight/
 > Note: The HandSight output is a conceptual visualization intended to illustrate the information accessible through touch and vibration, not a direct visual experience.
 
 ---
