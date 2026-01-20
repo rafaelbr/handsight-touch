@@ -56,18 +56,14 @@ The user interacts via touch on a screen, while the system conveys the underlyin
 
 ---
 
-## 🧩 System Architecture
+## ⚙️ How HandSight Works
 
-1.	Camera (Visual Scene)
-2.	JPEG Capture
-3.	Grayscale Conversion
-4.	Downscaling
-5.	Sharpness Selection (Laplacian Variance)
-6.	Histogram Normalization
-7.	Touch-Based Local Sampling
-8.	Discrete Intensity Encoding
-9.	PWM Output
-10.	Vibratory Feedback
+1. The camera captures the visual scene when the user presses the capture button.
+2. The frame is converted to grayscale, downscaled, and the sharpness of the frame is automatically verified using Laplacian variance. If the image is not sharp enough, the system automatically captures new frames until the sharpest one is found.
+3. Histogram normalization is calculated on the processed image to ensure consistent intensity levels across the scene, and to compensate for very bright or very dark images.
+4. The user touches the screen to explore local regions of the scene.
+5. The system samples the touched area and encodes the intensity into discrete levels, according to the number of grayscale levels defined in the program.
+6. Hardware PWM output drives the vibration motor, providing tactile feedback proportional to the local intensity.
 
 ---
 
@@ -108,26 +104,6 @@ The following diagram shows the pinout configuration used in the HandSight proto
 > - The SPI bus is shared between the TFT display and the touchscreen.  
 > - The pushbutton is configured with an internal pull-up resistor.  
 > - If the vibration motor draws more current than the ESP32-S3 GPIO can safely supply, an external driver should be used to prevent damage.
-
----
-
-## ⚙️ Key Features
-
-- Automatic sharpest-frame selection
-- Real-time grayscale processing
-- Dynamic intensity normalization
-- Touch-based spatial probing
-- Discrete intensity levels
-- Hardware PWM output for vibration
-- Optimized for embedded performance
-
----
-
-## 🖐️ Interaction Model
-
-1. The user touches the screen to explore the scene
-2. HandSight reads the touched region and computes its visual intensity
-3. The system provides **vibratory feedback** proportional to the local intensity
 
 ---
 
