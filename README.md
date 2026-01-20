@@ -69,6 +69,14 @@ The user interacts via touch on a screen, while the system conveys the underlyin
 
 ---
 
+## 🚀 Applications
+
+- Assistive technology for blind users
+- Sensory substitution research
+- Educational tactile systems
+
+---
+
 ## 🛠️ Hardware
 
 - **ESP32-S3 CAM development board**
@@ -109,14 +117,6 @@ The following diagram shows the pinout configuration used in the HandSight proto
 
 ---
 
-## 🚀 Applications
-
-- Assistive technology for blind users
-- Sensory substitution research
-- Educational tactile systems
-
----
-
 ## ⚠️ Disclaimer
 
 HandSight is an experimental assistive technology prototype.
@@ -125,4 +125,4 @@ HandSight is an experimental assistive technology prototype.
 
 ## 📄 License
 
-MIT License
+This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
