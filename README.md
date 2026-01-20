@@ -3,8 +3,10 @@
 **HandSight** is an open-source project aimed at improving accessibility for **blind and visually impaired users**. 
 The system captures visual information and translates it into **touch-based feedback**, enabling non-visual spatial perception through active exploration.
 
-A **HandSight visual perception simulation** is available at:  
-https://rafaelbr.github.io/handsight/
+A <strong>HandSight visual perception simulation</strong> is available at:  
+<a href="https://rafaelbr.github.io/handsight/" target="_blank" rel="noopener noreferrer">
+  https://rafaelbr.github.io/handsight/
+</a>
 
 ---
 
