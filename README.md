@@ -9,21 +9,6 @@ On this page, you can **test images** and see how HandSight converts visual info
 
 ---
 
-## Contents
-- [Purpose](#purpose)
-- [From Vision to Touch](#from-vision-to-touch)
-- [Concept](#concept)
-- [System Architecture](#system-architecture)
-- [Hardware](#hardware)
-- [Pinout](#pinout)
-- [Key Features](#key-features)
-- [Interaction Model](#interaction-model)
-- [Applications](#applications)
-- [Disclaimer](#disclaimer)
-- [License](#license)
-
----
-
 ## ♿ Purpose
 
 HandSight converts visual intensity information into **touch-based feedback**, helping users perceive scenes non-visually.  
