@@ -62,7 +62,7 @@ The user interacts via touch on a screen, while the system conveys the underlyin
 2. The frame is converted to grayscale, downscaled, and the sharpness of the frame is automatically verified using Laplacian variance. If the image is not sharp enough, the system automatically captures new frames until the sharpest one is found.
 3. Histogram normalization is calculated on the processed image to ensure consistent intensity levels across the scene, and to compensate for very bright or very dark images.
 4. The user touches the screen to explore local regions of the scene.
-5. The system samples the touched area and encodes the intensity into discrete levels, according to the number of grayscale levels defined in the program.
+5. The system samples the touched area and encodes the intensity into discrete levels, taking into account the size of the touch region (kernel) and the number of grayscale levels defined in the program.
 6. Hardware PWM output drives the vibration motor, providing tactile feedback proportional to the local intensity.
 
 ---
