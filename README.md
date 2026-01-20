@@ -32,7 +32,7 @@ The user explores a scene through touch, while the system provides corresponding
 The comparison below illustrates how a visual scene is transformed into a perceptible representation by the system, and how finger-based and stylus-based interaction methods influence the resulting perceptual resolution.
 
 ### Original Visual Scene
-![Original Scene](images/scene_original.jpg)
+![Original Scene](images/scene_original.png)
 
 ### HandSight – Finger-Based Exploration
 ![HandSight Finger Exploration](images/scene_finger.png)
