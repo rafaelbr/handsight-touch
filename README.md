@@ -23,16 +23,16 @@ The comparison below illustrates how a visual scene is transformed into a percep
 <table>
   <tr>
     <td align="center">
-      <b>Original Scene</b><br>
-      <img src="images/scene_original.png" width="250"/>
+      <img src="images/scene_original.png" width="250" alt="Original visual scene"/><br>
+      <b>Original Scene</b>
     </td>
     <td align="center">
-      <b>HandSight – Finger Exploration</b><br>
-      <img src="images/scene_finger.png" width="250"/>
+      <img src="images/scene_finger.png" width="250" alt="HandSight finger-based exploration"/><br>
+      <b>HandSight – Finger Exploration</b>
     </td>
     <td align="center">
-      <b>HandSight – Stylus Exploration</b><br>
-      <img src="images/scene_stylus.png" width="250"/>
+      <img src="images/scene_stylus.png" width="250" alt="HandSight stylus-based exploration"/><br>
+      <b>HandSight – Stylus Exploration</b>
     </td>
   </tr>
 </table>
