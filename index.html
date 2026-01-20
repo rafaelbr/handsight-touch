@@ -254,8 +254,8 @@ canvas {
         </div>
 
         <div class="sliderContainer">
-            <label>Kernel: <span id="kernelVal">3</span></label>
-            <input type="range" id="kernel" min="1" max="15" value="3">
+            <label>Kernel: <span id="kernelVal">5</span></label>
+            <input type="range" id="kernel" min="1" max="15" value="5">
         </div>
     </div>
 
@@ -337,18 +337,18 @@ kernelInput.addEventListener("input",()=>kernelVal.textContent=kernelInput.value
 // ===== Finger/ Stylus configurations =====
 btnDedo.addEventListener("click",()=>{
     levelsInput.value = 6;
-    kernelInput.value = 6;
+    kernelInput.value = 10;
     levelsVal.textContent = 6;
-    kernelVal.textContent = 6;
+    kernelVal.textContent = 10;
     applyFilter();
     showStatus("Finger settings applied",1500);
 });
 
 btnCaneta.addEventListener("click",()=>{
     levelsInput.value = 6;
-    kernelInput.value = 3;
+    kernelInput.value = 5;
     levelsVal.textContent = 6;
-    kernelVal.textContent = 3;
+    kernelVal.textContent = 5;
     applyFilter();
     showStatus("Stylus settings applied",1500);
 });
@@ -460,4 +460,5 @@ kernelInput.addEventListener("input",applyFilter);
 </script>
 </body>
 </html>
+
 
