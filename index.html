@@ -1,0 +1,2592 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HandSight – Visual Perception Simulation</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23151412'/%3E%3Ccircle cx='16' cy='16' r='6.5' fill='none' stroke='%23b8452c' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+    /* Dark — default theme */
+    --paper: #121110;
+    --paper-deep: #161514;
+    --surface: #1b1a18;
+    --surface-sunken: #141311;
+    --line: #302d28;
+    --line-strong: #46413a;
+    --hatch: rgba(255,255,255,0.045);
+
+    --ink: #f3efe7;
+    --ink-2: #b3aca1;
+    --ink-3: #918a80;
+
+    --accent: #e2704f;
+    --accent-strong: #ec8869;
+    --accent-soft: #2b1c17;
+
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+    --shadow-md: 0 22px 44px -26px rgba(0,0,0,0.8), 0 1px 2px rgba(0,0,0,0.4);
+
+    /* Tokens */
+    --radius-lg: 15px;
+    --radius-md: 10px;
+    --radius-sm: 7px;
+    --sans: "Inter Tight", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --pad-y: clamp(12px, 2vh, 28px);
+    --pad-x: clamp(14px, 2.2vw, 32px);
+    --gap-y: clamp(12px, 2vh, 20px);
+    --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
+    color-scheme: dark;
+}
+
+html[data-theme="light"]{
+    --paper: #f4f2ed;
+    --paper-deep: #eeebe4;
+    --surface: #ffffff;
+    --surface-sunken: #faf9f6;
+    --line: #e2ddd3;
+    --line-strong: #c9c2b4;
+    --hatch: rgba(21,20,18,0.055);
+
+    --ink: #151412;
+    --ink-2: #57534c;
+    --ink-3: #6f6a61;
+
+    --accent: #b8452c;
+    --accent-strong: #9c3823;
+    --accent-soft: #f6e7e1;
+
+    --shadow-sm: 0 1px 2px rgba(21,20,18,0.05);
+    --shadow-md: 0 22px 44px -26px rgba(21,20,18,0.35), 0 1px 2px rgba(21,20,18,0.05);
+    color-scheme: light;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { -webkit-font-smoothing: antialiased; text-size-adjust: 100%; }
+
+body {
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    background: var(--paper);
+    background-image: radial-gradient(120% 44% at 50% 0%, var(--surface) 0%, transparent 74%);
+    background-repeat: no-repeat;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: var(--pad-y) var(--pad-x);
+    transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+::selection { background: var(--accent); color: #fff; }
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* Visually hidden, still read by screen readers */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+    border: 0;
+}
+
+/* ============ Shell ============ */
+#frame {
+    width: 100%;
+    max-width: 1800px;
+    min-height: calc(100vh - (var(--pad-y) * 2));
+    display: flex;
+    flex-direction: column;
+}
+
+/* ============ Masthead ============ */
+.masthead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 20px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: var(--gap-y);
+}
+
+h1 {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 3px 10px;
+    font-size: clamp(19px, 2.1vw, 26px);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    color: var(--ink);
+}
+
+.wordmark { position: relative; }
+
+.h1-sep {
+    color: var(--accent);
+    font-weight: 400;
+    transform: skewX(-12deg);
+    display: inline-block;
+}
+
+.h1-sub {
+    font-size: clamp(10.5px, 1.1vw, 12.5px);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    color: var(--ink-2);
+}
+
+.masthead-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* Theme switch */
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 31px;
+    height: 31px;
+    padding: 0;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color 0.18s var(--ease), border-color 0.18s var(--ease), background 0.18s var(--ease);
+}
+
+.theme-toggle:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+.theme-toggle svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+}
+
+/* Icon shows the theme you'd switch to */
+.theme-toggle .icon-sun { display: block; }
+.theme-toggle .icon-moon { display: none; }
+html[data-theme="light"] .theme-toggle .icon-sun { display: none; }
+html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
+
+/* ============ Layout ============ */
+.workspace {
+    display: grid;
+    grid-template-columns: clamp(252px, 23vw, 320px) minmax(0, 1fr);
+    gap: clamp(16px, 1.6vw, 28px);
+    align-items: start;
+    margin-bottom: var(--gap-y);
+}
+
+/* ============ Section headers (signature ruler) ============ */
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.section-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.section-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+}
+
+.section-title {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    white-space: nowrap;
+}
+
+/* ---- Inline help: "?" + note ---- */
+.help {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    padding: 0;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--ink-3);
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    cursor: help;
+    transition: color 0.18s var(--ease), border-color 0.18s var(--ease), background 0.18s var(--ease);
+}
+
+.help:hover {
+    color: var(--surface);
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.help-pop {
+    position: absolute;
+    top: calc(100% + 7px);
+    left: 0;
+    z-index: 5;
+    width: 272px;
+    max-width: 100%;
+    padding: 9px 11px;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: 0;
+    text-transform: none;
+    text-align: left;
+    white-space: normal;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s var(--ease);
+}
+
+.help-pop b { color: var(--ink); font-weight: 600; }
+
+.help:hover + .help-pop,
+.help:focus-visible + .help-pop,
+.help + .help-pop.open { opacity: 1; }
+
+/* The last note in the sidebar always opens upwards: the panel can scroll on
+   short windows, and a pop-up that opens downwards would be clipped there */
+#controlsCard .section:last-child .help-pop {
+    top: auto;
+    bottom: calc(100% + 7px);
+}
+
+.section-head::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    margin-left: 2px;
+    background-image: repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 5px);
+    background-size: 100% 1px;
+    opacity: 0.7;
+}
+
+/* ============ Controls ============ */
+#controlsCard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 16px;
+    transition: background-color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.section + .section {
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+}
+
+/* Dropzone */
+#dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    width: 100%;
+    min-height: 74px;
+    padding: 10px;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-sunken);
+    color: var(--ink-2);
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+#dropzone:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--ink);
+}
+
+#dropzone.dragover {
+    border-color: var(--accent);
+    border-style: solid;
+    background: var(--accent-soft);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.dz-icon {
+    width: 18px;
+    height: 18px;
+    margin-bottom: 4px;
+    color: var(--ink-3);
+    transition: color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+#dropzone:hover .dz-icon,
+#dropzone.dragover .dz-icon {
+    color: var(--accent);
+    transform: translateY(-1px);
+}
+
+.dz-main {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+
+.dz-sub {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+}
+
+/* URL field */
+#urlContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    margin-top: 8px;
+}
+
+.field-label {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+}
+
+#urlContainer input {
+    width: 100%;
+    height: 32px;
+    padding: 0 10px;
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    outline: none;
+    transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+
+#urlContainer input::placeholder {
+    color: var(--ink-3);
+    opacity: 1;
+}
+
+#urlContainer input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+#urlContainer button {
+    height: 32px;
+    padding: 0 12px;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    color: #ffffff;
+    background: var(--accent);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.18);
+    transition: background 0.18s var(--ease), box-shadow 0.18s var(--ease), transform 0.18s var(--ease);
+}
+
+[data-theme="light"] #urlContainer button { color: #ffffff; }
+#urlContainer button:hover { background: var(--accent-strong); }
+#urlContainer button:active { transform: translateY(1px); box-shadow: none; }
+
+/* Sliders */
+#slidersGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sliderContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+}
+
+.slider-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.sliderContainer label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.range-hint {
+    margin-left: 3px;
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    color: var(--ink-3);
+}
+
+.readout {
+    min-width: 32px;
+    padding: 2px 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    color: var(--ink);
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+}
+
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 14px;
+    margin: 0;
+    background: transparent;
+    outline: none;
+    cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--line-strong);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    background: var(--surface);
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+    cursor: grab;
+    transition: box-shadow 0.18s var(--ease), transform 0.18s var(--ease);
+}
+
+input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.08); }
+input[type="range"]:active::-webkit-slider-thumb { cursor: grabbing; transform: scale(0.96); }
+
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px var(--accent-soft), 0 1px 3px rgba(0,0,0,0.35);
+}
+
+input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--line-strong);
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    background: var(--surface);
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+    cursor: grab;
+}
+
+input[type="range"]:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+/* Presets */
+#configBtns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+
+.configBtn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    min-width: 0;
+    padding: 7px 9px;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: left;
+    color: var(--ink);
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: border-color 0.18s var(--ease), background 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.configBtn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--surface);
+}
+
+.configBtn:active { transform: translateY(1px); }
+
+.preset-sub {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+}
+
+.configBtn:hover .preset-sub { color: var(--ink-2); }
+
+/* ============ Viewer ============ */
+#canvasContainer {
+    position: relative;
+    padding-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 1.4vw, 22px);
+    align-content: start;
+}
+
+.viewer-head {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.viewer-head .section-head { flex: 1 1 auto; min-width: 0; }
+
+.view {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.view-frame {
+    position: relative;
+    padding: 9px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background-color: var(--surface-sunken);
+    background-image:
+        linear-gradient(to right, var(--hatch) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--hatch) 1px, transparent 1px);
+    background-size: 22px 22px;
+    background-position: center center;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.view-frame:hover {
+    border-color: var(--line-strong);
+    box-shadow: 0 8px 24px -18px rgba(0,0,0,0.6);
+}
+
+.view-frame::after {
+    content: "No input";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    opacity: 0.75;
+    pointer-events: none;
+}
+
+canvas {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+}
+
+/* Canvas stage + selectable block grid */
+.canvas-stage {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+}
+
+.grid-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+}
+
+.grid-overlay[hidden] { display: none; }
+
+.grid-cell {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    outline: 1px solid rgba(255, 255, 255, 0.55);
+    outline-offset: -1px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+    cursor: crosshair;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.16s var(--ease), outline-color 0.16s var(--ease);
+}
+
+.grid-cell:hover,
+.grid-cell:focus-visible {
+    background: rgba(226, 112, 79, 0.16);
+    outline-color: var(--accent);
+}
+
+.grid-cell:focus-visible {
+    outline-width: 2px;
+    outline-offset: -2px;
+    z-index: 2;
+}
+
+.grid-overlay.has-selection .grid-cell {
+    background: rgba(0, 0, 0, 0.42);
+    cursor: zoom-in;
+}
+
+.grid-overlay.has-selection .grid-cell:hover {
+    background: rgba(0, 0, 0, 0.26);
+}
+
+.grid-overlay.has-selection .grid-cell.is-selected,
+.grid-overlay.has-selection .grid-cell.is-selected:hover {
+    background: transparent;
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75);
+    cursor: zoom-out;
+    z-index: 2;
+}
+
+.cell-num {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    min-width: 16px;
+    padding: 2px 4px;
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 500;
+    line-height: 1;
+    text-align: center;
+    color: #ffffff;
+    background: rgba(0, 0, 0, 0.55);
+    border-radius: 3px;
+    opacity: 0;
+    transition: opacity 0.16s var(--ease);
+}
+
+.grid-cell:hover .cell-num,
+.grid-cell:focus-visible .cell-num { opacity: 1; }
+
+.grid-cell.is-selected .cell-num {
+    opacity: 1;
+    background: var(--accent);
+}
+
+.grid-hint {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    z-index: 4;
+    padding: 4px 9px;
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #ffffff;
+    background: rgba(15, 14, 12, 0.62);
+    border-radius: 999px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    transition: opacity 0.18s var(--ease);
+}
+
+.grid-overlay:hover .grid-hint,
+.grid-overlay:focus-within .grid-hint,
+.grid-overlay.has-selection .grid-hint { opacity: 0; }
+
+/* ============ Tone sonification (panel B) ============ */
+#filtered {
+    cursor: crosshair;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+#filtered:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.canvas-stage.is-playing #filtered { cursor: cell; }
+
+.canvas-stage:hover .note-hint,
+.canvas-stage:focus-within .note-hint,
+.canvas-stage.is-playing .note-hint,
+.canvas-stage.is-used .note-hint { opacity: 0; }
+
+.note-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 4;
+    padding: 3px 7px 3px 6px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+    background: rgba(15, 14, 12, 0.74);
+    border-left: 2px solid var(--accent);
+    border-radius: 3px;
+    pointer-events: none;
+}
+
+.note-dot {
+    position: absolute;
+    z-index: 4;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.4);
+    pointer-events: none;
+}
+
+.canvas-stage.is-scanning .note-hint { opacity: 0; }
+.canvas-stage.is-scanning #filtered { cursor: default; }
+
+.note-badge.is-scan {
+    left: auto;
+    right: 8px;
+    border-left: 0;
+    border-right: 2px solid var(--accent);
+}
+
+.note-badge[hidden],
+.note-dot[hidden],
+.note-hint[hidden],
+#scanHint[hidden] { display: none; }
+
+/* ============ Automatic reading ============ */
+#autoGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sliderRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sliderRow label {
+    flex: 0 0 auto;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.sliderRow input[type="range"] {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.sliderRow .readout {
+    flex: 0 0 auto;
+}
+
+.estRow {
+    display: flex;
+    gap: 6px;
+}
+
+.est {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 4px 7px 5px;
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+
+.est-k {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.est-v {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.switchRow {
+    display: flex;
+    align-items: center;
+}
+
+.switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--ink);
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.switch input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.switch-track {
+    position: relative;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 18px;
+    background: var(--surface-sunken);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    transition: background 0.18s var(--ease), border-color 0.18s var(--ease);
+}
+
+.switch-knob {
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    width: 14px;
+    height: 14px;
+    background: var(--ink-3);
+    border-radius: 50%;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    transition: transform 0.18s var(--ease), background 0.18s var(--ease);
+}
+
+.switch:hover .switch-track { border-color: var(--accent); }
+
+.switch input:checked + .switch-track {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.switch input:checked + .switch-track .switch-knob {
+    background: #ffffff;
+    transform: translateX(16px);
+}
+
+.switch input:focus-visible + .switch-track {
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.caption {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    color: var(--ink-2);
+    text-align: left;
+}
+
+.cap-idx {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 500;
+    line-height: 1;
+    padding: 3px 5px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 4px;
+}
+
+.cap-note {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--accent);
+}
+
+.cap-note:empty { display: none; }
+
+/* Status toast */
+#status {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 20;
+    transform: translateX(-50%);
+    padding: 8px 14px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--paper);
+    background: var(--ink);
+    border-radius: 999px;
+    box-shadow: 0 10px 28px -10px rgba(0,0,0,0.6);
+    display: none;
+}
+
+/* ============ Credits ============ */
+#credits {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+}
+
+#credits b {
+    font-weight: 500;
+    color: var(--ink-2);
+}
+
+/* ============ Roomier spacing on tall screens ============ */
+@media (min-height: 820px){
+    :root {
+        --pad-y: clamp(18px, 3vh, 34px);
+        --gap-y: clamp(16px, 2.2vh, 24px);
+    }
+    .masthead { padding-bottom: 15px; }
+    #controlsCard { padding: 20px; gap: 17px; }
+    .section + .section { padding-top: 17px; }
+    #dropzone { min-height: 92px; padding: 12px; }
+    .dz-icon { width: 20px; height: 20px; margin-bottom: 6px; }
+    #urlContainer { margin-top: 10px; }
+    #urlContainer input,
+    #urlContainer button { height: 36px; }
+    #urlContainer button { font-size: 12.5px; }
+    #slidersGroup { gap: 14px; }
+    .sliderContainer { gap: 7px; }
+    #canvasContainer { padding-top: 16px; }
+}
+
+/* ============ Tight fit on short screens ============ */
+@media (max-height: 700px){
+    :root {
+        --pad-y: 12px;
+        --gap-y: 10px;
+    }
+    .masthead { padding-bottom: 10px; }
+    #controlsCard { padding: 14px; gap: 12px; }
+    .section { gap: 6px; }
+    .section + .section { padding-top: 11px; }
+    #dropzone { min-height: 66px; padding: 8px; }
+    .dz-icon { width: 16px; height: 16px; margin-bottom: 3px; }
+    #urlContainer { margin-top: 6px; gap: 5px; }
+    #urlContainer input,
+    #urlContainer button { height: 30px; }
+    #slidersGroup { gap: 8px; }
+    .sliderContainer { gap: 4px; }
+    input[type="range"] { height: 12px; }
+    input[type="range"]::-webkit-slider-thumb { margin-top: -5px; }
+    .configBtn { padding: 6px 8px; }
+    #credits { padding-top: 9px; }
+}
+
+/* ============ Responsive ============ */
+@media (min-width: 720px){
+    /* The tool fills the window: tall controls, canvas as large as it fits */
+    #frame {
+        height: calc(100vh - (var(--pad-y) * 2));
+    }
+
+    .masthead,
+    #credits {
+        flex: 0 0 auto;
+    }
+
+    .workspace {
+        align-items: stretch;
+        flex: 1 1 auto;
+        min-height: 0;
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    /* Four sections can be taller than a short window: the card scrolls on its
+       own, so the page itself keeps fitting the screen with no page scroll */
+    #controlsCard {
+        justify-content: space-between;
+        gap: clamp(9px, 1.4vh, 26px);
+        padding: clamp(12px, 1.6vh, 22px);
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--line-strong) transparent;
+    }
+
+    .section {
+        gap: clamp(4px, 0.7vh, 12px);
+    }
+
+    .section + .section {
+        padding-top: clamp(7px, 1.1vh, 20px);
+    }
+
+    #dropzone {
+        min-height: clamp(54px, 8vh, 108px);
+    }
+
+    #slidersGroup {
+        gap: clamp(7px, 1.1vh, 16px);
+    }
+
+    .sliderContainer {
+        gap: clamp(4px, 0.7vh, 9px);
+    }
+
+    .configBtn {
+        padding-top: clamp(5px, 1vh, 13px);
+        padding-bottom: clamp(5px, 1vh, 13px);
+    }
+
+    /* Previews: fill the remaining height, image stays 4:3 */
+    #canvasContainer {
+        --canvas-h: clamp(150px, calc(100vh - 252px), 900px);
+        max-width: calc((var(--canvas-h) * 4 / 3 + 18px) * 2 + 22px);
+        grid-template-rows: auto minmax(0, 1fr);
+        align-content: stretch;
+        container-type: inline-size;
+    }
+
+    .view {
+        justify-content: center;
+    }
+
+    /* The mount around the image grows with the column, up to a comfortable mat */
+    .view-frame {
+        flex: 1 1 auto;
+        max-height: 52cqw;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+/* Extra breathing room removed on very short desktop windows */
+@media (min-width: 720px) and (max-height: 620px){
+    :root {
+        --pad-y: 10px;
+        --gap-y: 8px;
+    }
+    .masthead { padding-bottom: 9px; }
+    #controlsCard { padding: 12px; gap: 8px; }
+    .section { gap: 4px; }
+    .section + .section { padding-top: 9px; }
+    #dropzone { min-height: 62px; padding: 7px; }
+    #urlContainer { margin-top: 6px; gap: 5px; }
+    #slidersGroup { gap: 7px; }
+    .sliderContainer { gap: 4px; }
+    #credits { padding-top: 8px; }
+}
+
+@media (max-width: 719px){
+    .workspace {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+    #canvasContainer { grid-template-columns: minmax(0, 1fr); padding-top: 0; }
+    #credits { justify-content: flex-start; }
+    #configBtns { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); }
+}
+
+@media (max-width: 400px){
+    h1 { font-size: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+    * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="frame">
+
+<header class="masthead">
+    <h1>
+        <span class="wordmark">HandSight</span>
+        <span class="h1-sep" aria-hidden="true">/</span>
+        <span class="h1-sub">Visual Perception Simulation</span>
+    </h1>
+    <div class="masthead-tools">
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.8A8.6 8.6 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/>
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+            </svg>
+        </button>
+    </div>
+</header>
+
+<p class="sr-only">HandSight simulates how a fingertip or stylus camera would capture an image: it reduces the picture to a few shades of gray and smooths it with a median filter. Load an image, adjust the parameters, and compare the result with the original. Each section title has a question mark button with more details.</p>
+
+<div class="workspace">
+
+<div id="controlsCard">
+
+    <div class="section">
+        <div class="section-head">
+            <span class="section-num" aria-hidden="true">01</span>
+            <h2 class="section-title" id="t-source">Source image</h2>
+            <button class="help" type="button" aria-label="Help: source image" aria-describedby="help-source">?</button>
+            <span class="help-pop" id="help-source"><b>Source image.</b> Choose the photo to analyse: drag a file here, click to browse, or paste a direct image URL. Dropping the file anywhere on the window works too, and so does <b>Ctrl + V</b> with an image copied to the clipboard — handy for screenshots, and neither opens the system file dialog. It is scaled to 320 × 240 px and kept as the reference for the comparison.</span>
+        </div>
+
+        <div id="dropzone" role="button" tabindex="0" aria-label="Choose an image: drag a file anywhere on the window, click or press Enter to browse, or paste with Control V">
+            <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+                <circle cx="9" cy="9.5" r="1.5"/>
+                <path d="M21 16.5 15.5 11 7 20"/>
+            </svg>
+            <span class="dz-main">Drag your image here</span>
+            <span class="dz-sub">or click to browse</span>
+        </div>
+        <input type="file" id="upload" accept="image/*" aria-hidden="true" tabindex="-1" style="display:none;">
+
+        <div id="urlContainer">
+            <label class="field-label" for="imageURL">Load from URL</label>
+            <input type="text" id="imageURL" placeholder="https://example.com/image.jpg" aria-describedby="url-hint">
+            <span class="sr-only" id="url-hint">Paste a direct link to an image file. The server serving the image must allow cross-origin access.</span>
+            <button id="loadURL">Load Image URL</button>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-head">
+            <span class="section-num" aria-hidden="true">02</span>
+            <h2 class="section-title" id="t-params">Parameters</h2>
+            <button class="help" type="button" aria-label="Help: parameters" aria-describedby="help-params">?</button>
+            <span class="help-pop" id="help-params"><b>Gray Levels</b> (2–12) sets how many shades of gray the picture is reduced to: fewer levels look more abstract. <b>Kernel</b> (1–15) is the size of the median filter window: bigger values remove more noise and soften edges. <b>Quadrants</b> (1, 4, 9 or 16) overlays a selectable square grid on the reference image: 1 means no grid, and the others split it into 2 × 2, 3 × 3 or 4 × 4 blocks. Every block keeps the same 4:3 proportion as the whole image.</span>
+        </div>
+
+        <div id="slidersGroup">
+            <div class="sliderContainer">
+                <div class="slider-head">
+                    <label for="levels">Gray Levels <span class="range-hint">2–12</span></label>
+                    <span class="readout" id="levelsVal" aria-hidden="true">6</span>
+                </div>
+                <input type="range" id="levels" min="2" max="12" value="6" aria-describedby="levels-desc">
+                <span class="sr-only" id="levels-desc">Fewer gray levels make the image more abstract; more levels keep more detail.</span>
+            </div>
+
+            <div class="sliderContainer">
+                <div class="slider-head">
+                    <label for="kernel">Kernel <span class="range-hint">1–15</span></label>
+                    <span class="readout" id="kernelVal" aria-hidden="true">5</span>
+                </div>
+                <input type="range" id="kernel" min="1" max="15" value="5" aria-describedby="kernel-desc">
+                <span class="sr-only" id="kernel-desc">Larger kernel values remove more noise and soften the edges.</span>
+            </div>
+
+            <div class="sliderContainer">
+                <div class="slider-head">
+                    <label for="quadrants">Quadrants <span class="range-hint">1 · 4 · 9 · 16</span></label>
+                    <span class="readout" id="quadrantsVal" aria-hidden="true">9</span>
+                </div>
+                <input type="range" id="quadrants" min="0" max="3" step="1" value="2" aria-describedby="quadrants-desc" aria-valuetext="9 blocks, 3 columns by 3 rows">
+                <span class="sr-only" id="quadrants-desc">Divides the reference image into selectable blocks. Choose 1 for no grid, or 4, 9 or 16 blocks arranged as 2 by 2, 3 by 3 or 4 by 4 so every block keeps the image proportion. Select a block to enlarge that area in HandSight Perception; select it again to restore the full image.</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-head">
+            <span class="section-num" aria-hidden="true">03</span>
+            <h2 class="section-title" id="t-presets">Presets</h2>
+            <button class="help" type="button" aria-label="Help: presets" aria-describedby="help-presets">?</button>
+            <span class="help-pop" id="help-presets"><b>Presets</b> are ready-made combinations for the filter and the grid. <b>Finger settings</b>: 6 gray levels, kernel 10 and 9 quadrants. <b>Stylus settings</b>: 6 gray levels, kernel 5 and 9 quadrants.</span>
+        </div>
+
+        <div id="configBtns">
+            <button id="btnDedo" class="configBtn" aria-label="Apply finger settings: 6 gray levels, kernel 10, 9 quadrants">Finger Settings <span class="preset-sub" aria-hidden="true">L6 · K10 · Q9</span></button>
+            <button id="btnCaneta" class="configBtn" aria-label="Apply stylus settings: 6 gray levels, kernel 5, 9 quadrants">Stylus Settings <span class="preset-sub" aria-hidden="true">L6 · K5 · Q9</span></button>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-head">
+            <span class="section-num" aria-hidden="true">04</span>
+            <h2 class="section-title" id="t-auto">Automatic reading</h2>
+            <button class="help" type="button" aria-label="Help: automatic reading" aria-describedby="help-auto">?</button>
+            <span class="help-pop" id="help-auto"><b>Automatic reading.</b> Hands-free version of the tone reading: a probe sweeps <b>B</b> line by line and plays the gray level it crosses, so you can listen to the whole area without touching it. It works together with the grid: <b>switch it on and select one of the blocks</b> in <b>A</b> — the sweep reads that enlarged block once and then stops, and it also stops as soon as you deselect the block. Each line is one <b>Kernel</b> high — the rows the median filter already blends together — and there is a short 500 ms pause at the end of every line. <b>Speed</b> is how many pixels are read per second: lower is slower and easier to follow. The panel below shows the estimated time for one block and for all of them together.</span>
+        </div>
+
+        <div id="autoGroup">
+            <div class="switchRow">
+                <label class="switch" for="autoScan">
+                    <input type="checkbox" id="autoScan" role="switch" aria-describedby="autoScan-desc">
+                    <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+                    <span class="switch-text">Read automatically</span>
+                </label>
+                <span class="sr-only" id="autoScan-desc">When on, and with one grid block selected, the probe moves over that enlarged block in panel B by itself, line by line, playing the gray level under it. It reads the block once and then stops; deselecting the block or pressing Esc also stops it. The span below shows the estimated reading time per block and for all blocks.</span>
+                <span class="sr-only" id="scan-live" aria-live="polite"></span>
+            </div>
+
+            <div class="sliderRow">
+                <label for="scanSpeed">Speed</label>
+                <input type="range" id="scanSpeed" min="20" max="600" step="20" value="160" aria-describedby="scanSpeed-desc" aria-valuetext="160 pixels per second">
+                <span class="readout" id="scanSpeedVal" aria-hidden="true">160 px/s</span>
+            </div>
+            <span class="sr-only" id="scanSpeed-desc">How many pixels the automatic probe reads per second. Lower values are slower and easier to follow; higher values sweep the image faster.</span>
+
+            <div class="estRow" aria-describedby="est-desc">
+                <span class="est">
+                    <span class="est-k">Per block</span>
+                    <span class="est-v" id="estBlock">—</span>
+                </span>
+                <span class="est">
+                    <span class="est-k" id="estAllLabel">All 9 blocks</span>
+                    <span class="est-v" id="estTotal">—</span>
+                </span>
+            </div>
+            <span class="sr-only" id="est-desc">Estimated time to read one block once, and all blocks together, based on the speed, the kernel and the number of quadrants.</span>
+        </div>
+    </div>
+
+</div>
+
+<div id="canvasContainer">
+
+    <div class="viewer-head">
+        <div class="section-head">
+            <span class="section-num" aria-hidden="true">05</span>
+            <h2 class="section-title" id="t-live">Live comparison</h2>
+            <button class="help" type="button" aria-label="Help: live comparison" aria-describedby="help-live">?</button>
+            <span class="help-pop" id="help-live"><b>Live comparison.</b> <b>A</b> is your reference image at 320 × 240 px. With Quadrants above 1, click any block to see only that area enlarged in <b>B</b>; click it again to bring the full image back. <b>B</b> simulates what a fingertip or stylus sensor would capture: the image reduced to a few gray levels and smoothed by the median filter. <b>Tone.</b> Press and hold anywhere on <b>B</b> to hear the gray level at that point as a note: level 1 (darkest) plays C (do), then D (re), E (mi) and so on. Keep holding to sustain it, drag to glide quickly between notes, and release to stop. With <b>B</b> focused, the arrow keys do the same. <b>Automatic reading</b> (section 04) sweeps the same notes for you, line by line, while a block is selected.</span>
+        </div>
+    </div>
+
+    <div class="view">
+        <div class="view-frame">
+            <div class="canvas-stage">
+                <canvas id="original" width="320" height="240" role="img" aria-describedby="original-desc" aria-label="A. Reference image"></canvas>
+                <div id="gridOverlay" class="grid-overlay" role="group" aria-label="Reference image blocks" hidden>
+                    <span class="grid-hint" aria-hidden="true">Select a block to enlarge</span>
+                </div>
+            </div>
+        </div>
+        <div class="caption"><span class="cap-idx" aria-hidden="true">A</span><b>Original Image</b></div>
+        <span class="sr-only" id="original-desc">The source photo scaled to 320 by 240 pixels, shown in full colour. It stays the same while the settings change. When the quadrant grid is on, each block is a button that enlarges that area in HandSight Perception.</span>
+    </div>
+
+    <div class="view">
+        <div class="view-frame">
+            <div class="canvas-stage">
+                <canvas id="filtered" width="320" height="240" role="img" tabindex="0" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight" aria-describedby="filtered-desc" aria-label="B. HandSight perception simulation"></canvas>
+                <span class="grid-hint note-hint" id="noteHint" aria-hidden="true" hidden>Hold to hear the tone</span>
+                <span class="note-badge" id="noteBadge" aria-hidden="true" hidden></span>
+                <span class="note-badge is-scan" id="scanBadge" aria-hidden="true" hidden></span>
+                <span class="note-dot" id="noteDot" aria-hidden="true" hidden></span>
+                <span class="grid-hint" id="scanHint" aria-hidden="true" hidden></span>
+            </div>
+        </div>
+        <div class="caption"><span class="cap-idx" aria-hidden="true">B</span><b>HandSight Perception</b><span class="cap-note" id="cropNote" aria-live="polite"></span></div>
+        <span class="sr-only" id="filtered-desc">The simulated sensor output: the reference image reduced to grey levels and smoothed by a median filter, updated whenever the settings or the image change. When a grid block is selected, this panel shows that block enlarged. Press and hold on the image to hear the grey level under the pointer as a musical note: level 1, the darkest, plays C (do), then D (re), E (mi) and so on up the scale. Drag to glide between notes; release to stop. With this panel focused, the arrow keys move the probe and play the same notes. The Automatic reading switch plays the same notes by itself, but only while one grid block is selected: the probe sweeps that enlarged block once, line by line, one kernel high per line with a short pause between lines, at the speed set in the settings, and then stops.</span>
+    </div>
+
+</div>
+
+</div>
+
+<div id="status" role="status" aria-live="polite">Processing...</div>
+
+<div id="credits">
+    <span>Created by <b>Rafael Galvão Barros</b></span>
+    <span>&copy; 2026</span>
+</div>
+
+</div>
+
+<script>
+// ===== Theme switch (dark by default, remembered per browser) =====
+(function(){
+    const root=document.documentElement;
+    const btn=document.getElementById("themeToggle");
+    try{ if(localStorage.getItem("handsight-theme")==="light"){ root.dataset.theme="light"; } }catch(e){}
+    function sync(){
+        const isDark=root.dataset.theme!=="light";
+        btn.setAttribute("aria-label",isDark?"Switch to light theme":"Switch to dark theme");
+        btn.title=isDark?"Switch to light theme":"Switch to dark theme";
+    }
+    btn.addEventListener("click",()=>{
+        root.dataset.theme=root.dataset.theme==="light"?"dark":"light";
+        try{ localStorage.setItem("handsight-theme",root.dataset.theme); }catch(e){}
+        sync();
+    });
+    sync();
+})();
+</script>
+
+<script>
+// ===== Variables =====
+const TARGET_W=320, TARGET_H=240;
+const dropzone=document.getElementById("dropzone");
+const upload=document.getElementById("upload");
+const imageURL=document.getElementById("imageURL");
+const loadURLBtn=document.getElementById("loadURL");
+const oCanvas=document.getElementById("original");
+const fCanvas=document.getElementById("filtered");
+const oCtx=oCanvas.getContext("2d");
+const fCtx=fCanvas.getContext("2d");
+const levelsInput=document.getElementById("levels");
+const kernelInput=document.getElementById("kernel");
+const levelsVal=document.getElementById("levelsVal");
+const kernelVal=document.getElementById("kernelVal");
+const btnDedo=document.getElementById("btnDedo");
+const btnCaneta=document.getElementById("btnCaneta");
+const statusDiv=document.getElementById("status");
+let baseImageData=null;
+
+// ===== Utilities =====
+function showStatus(msg,duration=2000){
+    statusDiv.textContent=msg;
+    statusDiv.style.display="block";
+    setTimeout(()=>{
+        statusDiv.style.display="none";
+        statusDiv.textContent="Processing...";
+    },duration);
+}
+
+function getLevels(){ 
+    let val=parseInt(levelsInput.value); 
+    if(val<2) val=2; 
+    if(val>12) val=12; 
+    levelsInput.value=val; 
+    levelsVal.textContent=val; 
+    return val; 
+}
+function getKernel(){ 
+    let val=parseInt(kernelInput.value); 
+    if(val<1) val=1; 
+    if(val>15) val=15; 
+    kernelInput.value=val; 
+    kernelVal.textContent=val; 
+    return val; 
+}
+
+// ===== Update labels =====
+levelsInput.addEventListener("input",()=>levelsVal.textContent=levelsInput.value);
+kernelInput.addEventListener("input",()=>kernelVal.textContent=kernelInput.value);
+
+// ===== Finger/ Stylus configurations =====
+btnDedo.addEventListener("click",()=>{
+    levelsInput.value = 6;
+    kernelInput.value = 10;
+    levelsVal.textContent = 6;
+    kernelVal.textContent = 10;
+    applyFilter();
+    showStatus("Finger settings applied",1500);
+});
+
+btnCaneta.addEventListener("click",()=>{
+    levelsInput.value = 6;
+    kernelInput.value = 5;
+    levelsVal.textContent = 6;
+    kernelVal.textContent = 5;
+    applyFilter();
+    showStatus("Stylus settings applied",1500);
+});
+
+// ===== Apply filter =====
+function applyFilter(){
+    if(!baseImageData) return;
+    statusDiv.style.display="block";
+    setTimeout(()=>{
+        const levels=getLevels();
+        const kernel=getKernel();
+        const imgData=new ImageData(new Uint8ClampedArray(baseImageData.data),baseImageData.width,baseImageData.height);
+        grayscaleLevels(imgData,levels);
+        medianFilter(imgData,kernel);
+        fCtx.putImageData(imgData,0,0);
+        statusDiv.style.display="none";
+    },50);
+}
+
+// ===== Drag & Drop =====
+dropzone.addEventListener("click",()=>upload.click());
+dropzone.addEventListener("dragover",(e)=>{e.preventDefault(); dropzone.classList.add("dragover");});
+dropzone.addEventListener("dragleave",()=>dropzone.classList.remove("dragover"));
+dropzone.addEventListener("drop",(e)=>{
+    e.preventDefault();
+    dropzone.classList.remove("dragover");
+    const file=e.dataTransfer.files[0];
+    if(!file) return;
+    const reader=new FileReader();
+    reader.onload=function(ev){
+        const img=new Image();
+        img.onload=function(){ drawImageToCanvas(img); };
+        img.src=ev.target.result;
+    };
+    reader.readAsDataURL(file);
+});
+
+// ===== Upload =====
+upload.addEventListener("change", function(){
+    const file=this.files[0];
+    if(!file) return;
+    const reader=new FileReader();
+    reader.onload=function(e){
+        const img=new Image();
+        img.onload=function(){ drawImageToCanvas(img); };
+        img.src=e.target.result;
+    };
+    reader.readAsDataURL(file);
+});
+
+// ===== External URL =====
+loadURLBtn.addEventListener("click",()=>{
+    const url=imageURL.value.trim();
+    if(!url) return showStatus("Please enter a valid URL!",2000);
+    const img=new Image();
+    img.crossOrigin="anonymous";
+    img.onload=function(){ drawImageToCanvas(img); };
+    img.onerror=function(){ showStatus("Error: external image does not allow CORS!",3000); };
+    img.src=url;
+});
+
+// ===== Draw image =====
+function drawImageToCanvas(img){
+    oCtx.clearRect(0,0,TARGET_W,TARGET_H);
+    fCtx.clearRect(0,0,TARGET_W,TARGET_H);
+    oCtx.drawImage(img,0,0,TARGET_W,TARGET_H);
+    baseImageData=oCtx.getImageData(0,0,TARGET_W,TARGET_H);
+    applyFilter();
+}
+
+// ===== Filters =====
+function grayscaleLevels(imgData,levels){
+    const d=imgData.data;
+    const step=255/(levels-1);
+    for(let i=0;i<d.length;i+=4){
+        const g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+        const q=Math.round(g/step)*step;
+        d[i]=d[i+1]=d[i+2]=q;
+    }
+}
+
+function medianFilter(imgData,k){
+    const w=imgData.width,h=imgData.height;
+    const src=imgData.data;
+    const out=new Uint8ClampedArray(src);
+    const half=Math.floor(k/2);
+    for(let y=half;y<h-half;y++){
+        for(let x=half;x<w-half;x++){
+            let vals=[];
+            for(let ky=-half;ky<=half;ky++){
+                for(let kx=-half;kx<=half;kx++){
+                    const i=((y+ky)*w+(x+kx))*4;
+                    vals.push(src[i]);
+                }
+            }
+            vals.sort((a,b)=>a-b);
+            const m=vals[Math.floor(vals.length/2)];
+            const i=(y*w+x)*4;
+            out[i]=out[i+1]=out[i+2]=m;
+            out[i+3]=255;
+        }
+    }
+    imgData.data.set(out);
+}
+
+// ===== Update sliders =====
+levelsInput.addEventListener("input",applyFilter);
+kernelInput.addEventListener("input",applyFilter);
+</script>
+
+<script>
+// ===== Selectable quadrant grid + enlarged perception (additive) =====
+(function(){
+    const STEPS = [1, 4, 9, 16];
+    const W = 320, H = 240;
+
+    const canvasA = document.getElementById("original");
+    const canvasB = document.getElementById("filtered");
+    const ctxB = canvasB.getContext("2d");
+    const overlay = document.getElementById("gridOverlay");
+    const quadrantInput = document.getElementById("quadrants");
+    const quadrantVal = document.getElementById("quadrantsVal");
+    const cropNote = document.getElementById("cropNote");
+    const levelsInput = document.getElementById("levels");
+    const kernelInput = document.getElementById("kernel");
+
+    // Off-screen copy of the full filtered frame, so a crop never destroys it
+    const fullFrame = document.createElement("canvas");
+    fullFrame.width = W;
+    fullFrame.height = H;
+    const fullCtx = fullFrame.getContext("2d");
+
+    let count = 1, cols = 1, rows = 1;
+    let cells = [];
+    let selected = -1;
+    let hasImage = false;
+    let lastBase = null;
+    let filterPending = 0;
+
+    // Only perfect-square grids are offered (1, 4, 9, 16), so every block keeps
+    // exactly the same 4:3 proportion as the whole canvas.
+    function pickGrid(n){
+        const side = Math.max(1, Math.round(Math.sqrt(n)));
+        return {cols: side, rows: side};
+    }
+
+    function currentBase(){
+        return (typeof baseImageData !== "undefined") ? baseImageData : null;
+    }
+
+    function buildGrid(){
+        cols = 1;
+        rows = count;
+        overlay.querySelectorAll(".grid-cell").forEach(el => el.remove());
+        cells = [];
+
+        if(count > 1){
+            const grid = pickGrid(count);
+            cols = grid.cols;
+            rows = grid.rows;
+        }
+
+        updateLiveText();
+
+        if(count <= 1){
+            overlay.hidden = true;
+            return;
+        }
+
+        for(let i = 0; i < count; i++){
+            const c = i % cols;
+            const r = Math.floor(i / cols);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "grid-cell";
+            btn.style.left = (c / cols * 100) + "%";
+            btn.style.top = (r / rows * 100) + "%";
+            btn.style.width = (100 / cols) + "%";
+            btn.style.height = (100 / rows) + "%";
+            btn.dataset.index = String(i);
+            btn.setAttribute("aria-pressed", "false");
+
+            const num = document.createElement("span");
+            num.className = "cell-num";
+            num.textContent = String(i + 1);
+            num.setAttribute("aria-hidden", "true");
+            btn.appendChild(num);
+
+            btn.addEventListener("click", () => toggleCell(i));
+            overlay.appendChild(btn);
+            cells.push(btn);
+        }
+
+        overlay.hidden = !hasImage;
+        syncSelectionUI();
+    }
+
+    function toggleCell(i){
+        selected = (selected === i) ? -1 : i;
+        // While the filter timer is running, B may still hold the previous frame:
+        // only update the selection UI and let the next sync paint the crop.
+        if(filterPending > 0) syncSelectionUI();
+        else paintPerception();
+    }
+
+    function paintPerception(){
+        if(!hasImage) return;
+
+        ctxB.clearRect(0, 0, W, H);
+
+        if(selected < 0){
+            ctxB.drawImage(fullFrame, 0, 0);
+        } else {
+            const c = selected % cols;
+            const r = Math.floor(selected / cols);
+            const sx = Math.round(c * W / cols);
+            const sy = Math.round(r * H / rows);
+            const ex = Math.round((c + 1) * W / cols);
+            const ey = Math.round((r + 1) * H / rows);
+            ctxB.imageSmoothingEnabled = true;
+            ctxB.drawImage(fullFrame, sx, sy, Math.max(1, ex - sx), Math.max(1, ey - sy), 0, 0, W, H);
+        }
+
+        syncSelectionUI();
+    }
+
+    function syncSelectionUI(){
+        cells.forEach((btn, i) => {
+            const on = (i === selected);
+            const c = i % cols;
+            const r = Math.floor(i / cols);
+            btn.classList.toggle("is-selected", on);
+            btn.setAttribute("aria-pressed", on ? "true" : "false");
+            const label = "Block " + (i + 1) + " of " + count +
+                ": column " + (c + 1) + ", row " + (r + 1) + ". " +
+                (on ? "Selected. Activate to show the full image."
+                    : "Activate to enlarge this block in HandSight Perception.");
+            if(btn.getAttribute("aria-label") !== label) btn.setAttribute("aria-label", label);
+        });
+
+        overlay.classList.toggle("has-selection", selected >= 0);
+
+        if(selected < 0){
+            canvasB.setAttribute("aria-label", "B. HandSight perception simulation");
+            if(cropNote.textContent) cropNote.textContent = "";
+        } else {
+            const c = selected % cols;
+            const r = Math.floor(selected / cols);
+            canvasB.setAttribute("aria-label",
+                "B. HandSight perception simulation, enlarged block " + (selected + 1) +
+                " of " + count + ", column " + (c + 1) + ", row " + (r + 1));
+            const noteText = "Block " + (selected + 1) + " / " + count;
+            if(cropNote.textContent !== noteText) cropNote.textContent = noteText;
+        }
+    }
+
+    function updateLiveText(){
+        const n = count;
+        const g = pickGrid(n);
+        quadrantVal.textContent = String(n);
+        if(n <= 1){
+            quadrantInput.setAttribute("aria-valuetext", "1 block, no division");
+        } else {
+            quadrantInput.setAttribute("aria-valuetext",
+                n + " blocks, " + g.cols + " columns by " + g.rows + " rows");
+        }
+    }
+
+    function syncPerception(){
+        if(filterPending > 0) filterPending--;
+
+        const base = currentBase();
+        if(!base){
+            hasImage = false;
+            return;
+        }
+
+        if(base !== lastBase){
+            lastBase = base;
+            hasImage = true;
+            selected = -1;
+            buildGrid();
+        }
+
+        fullCtx.clearRect(0, 0, W, H);
+        fullCtx.drawImage(canvasB, 0, 0, W, H);
+        paintPerception();
+    }
+
+    // The filter runs on a 50 ms timer, so refresh the crop just after it
+    function scheduleSync(){
+        filterPending++;
+        setTimeout(syncPerception, 80);
+    }
+
+    function setQuadrantCount(n){
+        const idx = STEPS.indexOf(n);
+        if(idx < 0) return;
+        const changed = (count !== n) || (quadrantInput.value !== String(idx));
+        quadrantInput.value = String(idx);
+        if(!changed){
+            updateLiveText();
+            return;
+        }
+        count = n;
+        selected = -1;
+        buildGrid();
+        if(filterPending === 0) paintPerception();
+    }
+
+    const runFilter = window.applyFilter;
+    if(typeof runFilter === "function"){
+        window.applyFilter = function(){
+            runFilter.apply(this, arguments);
+            scheduleSync();
+        };
+    }
+
+    // The original slider listeners were registered before this script, so they
+    // hold the unwrapped function. Listen again to keep the crop after each move.
+    levelsInput.addEventListener("input", scheduleSync);
+    kernelInput.addEventListener("input", scheduleSync);
+
+    quadrantInput.addEventListener("input", () => {
+        setQuadrantCount(STEPS[parseInt(quadrantInput.value, 10)] || 1);
+    });
+
+    // Presets also choose the 9-block grid (3 × 3)
+    const presetDedo = document.getElementById("btnDedo");
+    const presetCaneta = document.getElementById("btnCaneta");
+    if(presetDedo) presetDedo.addEventListener("click", () => setQuadrantCount(9));
+    if(presetCaneta) presetCaneta.addEventListener("click", () => setQuadrantCount(9));
+
+    // Initialise: 9 quadrants by default, grid hidden until an image arrives
+    count = STEPS[parseInt(quadrantInput.value, 10)] || 1;
+    buildGrid();
+})();
+</script>
+
+<script>
+// ===== Panel B tone sonification (additive) =====
+(function(){
+    const W = 320, H = 240;
+    const canvas = document.getElementById("filtered");
+    const stage = canvas.closest(".canvas-stage");
+    const levelsEl = document.getElementById("levels");
+    const hint = document.getElementById("noteHint");
+    const badge = document.getElementById("noteBadge");
+    const dot = document.getElementById("noteDot");
+    const ctx = canvas.getContext("2d");
+    const autoEl = document.getElementById("autoScan");
+    const speedEl = document.getElementById("scanSpeed");
+    const speedVal = document.getElementById("scanSpeedVal");
+    const kernelEl = document.getElementById("kernel");
+    const scanBadge = document.getElementById("scanBadge");
+    const scanHint = document.getElementById("scanHint");
+    const scanLive = document.getElementById("scan-live");
+    const estBlock = document.getElementById("estBlock");
+    const estTotal = document.getElementById("estTotal");
+    const estAllLabel = document.getElementById("estAllLabel");
+
+    // C major scale degrees: level 1 = C4, 2 = D4, 3 = E4, 4 = F4, ...
+    const DEGREES = [0, 2, 4, 5, 7, 9, 11];
+    const NAMES = ["C", "D", "E", "F", "G", "A", "B"];
+    const C4 = 261.6255653;
+
+    let actx = null, osc = null, gain = null;
+    let sounding = false, lastLevel = 0, lastTotal = 0, lastFreq = 0;
+    let pointerDown = false, pointerId = null, keyHeld = false;
+    let probe = {x: W / 2, y: H / 2};
+    let lastMoveAt = 0, pendingPoint = null, moveTimer = null;
+    let soundingSince = 0, releaseTimer = null;
+    const MIN_NOTE_MS = 150;
+
+    // Automatic reading: a probe sweeps panel B line by line
+    let autoOn = false, scanTimer = null, scanPaused = false;
+    let scanRow = 0, scanRows = 1, scanY = 0, scanXf = 0, scanX = -1;
+    let scanSnapshot = null, scanLast = 0;
+    let lastAnnouncedBlock = "";
+    const LINE_PAUSE_MS = 500;
+
+    function hasImage(){
+        return (typeof baseImageData !== "undefined") && !!baseImageData;
+    }
+
+    // The grid script (separate IIFE) marks the chosen block with .is-selected;
+    // automatic reading only runs while one block is enlarged in B.
+    function hasSelection(){
+        return !!document.querySelector(".grid-cell.is-selected");
+    }
+
+    function syncHint(){
+        hint.hidden = !hasImage() || autoOn;
+    }
+
+    // Same quantisation the filter uses, so a note matches the pixel on screen
+    function quantize(gray){
+        let n = parseInt(levelsEl.value, 10);
+        if(!n || n < 2) n = 2;
+        if(n > 12) n = 12;
+        const step = 255 / (n - 1);
+        const idx = Math.max(0, Math.min(n - 1, Math.round(gray / step)));
+        return {level: idx + 1, total: n};
+    }
+
+    function levelAt(x, y){
+        if(!hasImage()) return null;
+        let d;
+        try{ d = ctx.getImageData(x, y, 1, 1).data; }
+        catch(err){ return null; }
+        if(d[3] === 0) return null;
+        return quantize(d[0]);
+    }
+
+    function levelFromFrame(data, x, y){
+        const i = (y * W + x) * 4;
+        if(data[i + 3] === 0) return null;
+        return quantize(data[i]);
+    }
+
+    function noteFor(level){
+        const i = level - 1;
+        const semis = DEGREES[i % 7] + 12 * Math.floor(i / 7);
+        return {
+            freq: C4 * Math.pow(2, semis / 12),
+            name: NAMES[i % 7] + (4 + Math.floor(i / 7))
+        };
+    }
+
+    function ensureAudio(){
+        if(actx){
+            if(actx.state === "suspended"){ try{ actx.resume(); }catch(err){} }
+            return true;
+        }
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC) return false;
+        try{ actx = new AC(); }
+        catch(err){ return false; }
+
+        osc = actx.createOscillator();
+        osc.type = "triangle";
+        osc.frequency.value = C4;
+
+        const smooth = actx.createBiquadFilter();
+        smooth.type = "lowpass";
+        smooth.frequency.value = 2600;
+        smooth.Q.value = 0.4;
+
+        gain = actx.createGain();
+        gain.gain.value = 0;
+
+        osc.connect(smooth);
+        smooth.connect(gain);
+        gain.connect(actx.destination);
+        osc.start();
+        return true;
+    }
+
+    function rampGain(target, seconds){
+        const now = actx.currentTime;
+        const g = gain.gain;
+        if(typeof g.cancelAndHoldAtTime === "function"){
+            try{ g.cancelAndHoldAtTime(now); }catch(err){ g.cancelScheduledValues(now); }
+        } else {
+            g.cancelScheduledValues(now);
+        }
+        g.linearRampToValueAtTime(target, now + seconds);
+    }
+
+    function startSounding(){
+        if(sounding) return;
+        sounding = true;
+        soundingSince = performance.now();
+        stage.classList.add("is-playing");
+        rampGain(0.1, 0.018);
+    }
+
+    function stopSounding(){
+        if(releaseTimer){ clearTimeout(releaseTimer); releaseTimer = null; }
+        if(sounding && actx){
+            sounding = false;
+            stage.classList.remove("is-playing");
+            rampGain(0, 0.14);
+        }
+        sounding = false;
+        lastLevel = 0;
+        lastTotal = 0;
+        lastFreq = 0;
+        badge.hidden = true;
+        dot.hidden = true;
+        if(moveTimer){ clearTimeout(moveTimer); moveTimer = null; }
+        pendingPoint = null;
+    }
+
+    function releaseNote(immediate){
+        // A very fast click still needs to be audible: hold the note briefly
+        const age = performance.now() - soundingSince;
+        if(!immediate && sounding && age < MIN_NOTE_MS){
+            if(releaseTimer) clearTimeout(releaseTimer);
+            releaseTimer = setTimeout(() => { releaseTimer = null; stopSounding(); }, MIN_NOTE_MS - age);
+            return;
+        }
+        stopSounding();
+    }
+
+    function placeDot(x, y){
+        dot.style.left = ((x + 0.5) / W * 100) + "%";
+        dot.style.top = ((y + 0.5) / H * 100) + "%";
+        dot.hidden = false;
+    }
+
+    // Turns a level into sound. Shared by the pointer, the keyboard and the sweep
+    function emitNote(info, x, y){
+        const note = noteFor(info.level);
+        const now = actx.currentTime;
+        probe = {x: x, y: y};
+
+        if(!sounding){
+            try{ osc.frequency.cancelScheduledValues(now); }catch(err){}
+            osc.frequency.setValueAtTime(note.freq, now);
+            startSounding();
+        } else if(Math.abs(note.freq - lastFreq) > 0.01){
+            // Fast but smooth glide between notes while dragging
+            osc.frequency.setTargetAtTime(note.freq, now, 0.012);
+        }
+        lastFreq = note.freq;
+
+        placeDot(x, y);
+
+        if(info.level !== lastLevel || info.total !== lastTotal){
+            lastLevel = info.level;
+            lastTotal = info.total;
+            badge.textContent = note.name + " · " + info.level + "/" + info.total;
+        }
+        badge.hidden = false;
+
+        if(!stage.classList.contains("is-used")) stage.classList.add("is-used");
+    }
+
+    function playPoint(x, y){
+        const info = levelAt(x, y);
+        if(!info) return false;
+        if(!ensureAudio()) return false;
+        if(releaseTimer){ clearTimeout(releaseTimer); releaseTimer = null; }
+        emitNote(info, x, y);
+        return true;
+    }
+
+    function pointFromClient(clientX, clientY){
+        const r = canvas.getBoundingClientRect();
+        if(!r.width || !r.height) return null;
+        const x = Math.floor((clientX - r.left) / r.width * W);
+        const y = Math.floor((clientY - r.top) / r.height * H);
+        if(x < 0 || y < 0 || x >= W || y >= H) return null;
+        return {x: x, y: y};
+    }
+
+    // Cap updates at ~60 Hz, but never depend on rAF (it can be throttled)
+    function queuePoint(x, y){
+        const t = performance.now();
+        if(t - lastMoveAt >= 16){
+            lastMoveAt = t;
+            playPoint(x, y);
+            return;
+        }
+        pendingPoint = {x: x, y: y};
+        if(moveTimer) return;
+        moveTimer = setTimeout(() => {
+            moveTimer = null;
+            const p = pendingPoint;
+            pendingPoint = null;
+            if(p && pointerDown){
+                lastMoveAt = performance.now();
+                playPoint(p.x, p.y);
+            }
+        }, 16);
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+        if(autoOn || e.button !== 0 || pointerDown) return;
+        const p = pointFromClient(e.clientX, e.clientY);
+        if(!p) return;
+        if(!playPoint(p.x, p.y)) return;
+        pointerDown = true;
+        pointerId = e.pointerId;
+        try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+        e.preventDefault();
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+        if(!pointerDown || e.pointerId !== pointerId) return;
+        const p = pointFromClient(e.clientX, e.clientY);
+        if(p) queuePoint(p.x, p.y);
+    });
+
+    function endPointer(e){
+        if(!pointerDown) return;
+        if(e && e.pointerId !== undefined && e.pointerId !== pointerId) return;
+        pointerDown = false;
+        pointerId = null;
+        if(!keyHeld) releaseNote();
+    }
+
+    canvas.addEventListener("pointerup", endPointer);
+    canvas.addEventListener("pointercancel", endPointer);
+    canvas.addEventListener("lostpointercapture", endPointer);
+    // Fallback if pointer capture is unavailable: releasing outside still stops the note
+    window.addEventListener("pointerup", endPointer);
+    window.addEventListener("pointercancel", endPointer);
+
+    const ARROWS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+
+    canvas.addEventListener("keydown", (e) => {
+        if(e.key === "Escape"){
+            if(autoOn){ setAuto(false); return; }
+            pointerDown = false;
+            keyHeld = false;
+            releaseNote();
+            return;
+        }
+        if(autoOn) return;
+        if(ARROWS.indexOf(e.key) < 0) return;
+        if(e.ctrlKey || e.metaKey || e.altKey) return;
+        e.preventDefault();
+
+        const step = e.shiftKey ? 1 : 8;
+        const p = {x: probe.x, y: probe.y};
+        if(e.key === "ArrowLeft") p.x -= step;
+        if(e.key === "ArrowRight") p.x += step;
+        if(e.key === "ArrowUp") p.y -= step;
+        if(e.key === "ArrowDown") p.y += step;
+        p.x = Math.max(0, Math.min(W - 1, p.x));
+        p.y = Math.max(0, Math.min(H - 1, p.y));
+
+        if(playPoint(p.x, p.y)) keyHeld = true;
+    });
+
+    canvas.addEventListener("keyup", (e) => {
+        if(ARROWS.indexOf(e.key) < 0) return;
+        e.preventDefault();
+        keyHeld = false;
+        if(!pointerDown) releaseNote();
+    });
+
+    canvas.addEventListener("blur", () => {
+        keyHeld = false;
+        if(!pointerDown && !autoOn) releaseNote(true);
+    });
+
+    window.addEventListener("blur", () => {
+        pointerDown = false;
+        keyHeld = false;
+        if(autoOn) suspendScan();
+        else releaseNote(true);
+    });
+
+    document.addEventListener("visibilitychange", () => {
+        if(document.hidden){
+            pointerDown = false;
+            keyHeld = false;
+            if(autoOn) suspendScan();
+            else releaseNote(true);
+        } else {
+            resumeScan();
+        }
+    });
+
+    window.addEventListener("focus", resumeScan);
+
+    // Esc stops the sweep from anywhere on the page, not only from the canvas
+    document.addEventListener("keydown", (e) => {
+        if(e.key === "Escape" && autoOn) setAuto(false);
+    });
+
+    // ============ Automatic reading ============
+    // A time-based sweep (not requestAnimationFrame, which can be throttled): the
+    // probe walks a line at the chosen pixels per second, then the next line down.
+
+    function speedPx(){
+        const v = parseFloat(speedEl.value);
+        return (isFinite(v) && v > 0) ? v : 160;
+    }
+
+    function syncSpeedLabel(){
+        speedVal.textContent = speedPx() + " px/s";
+        speedEl.setAttribute("aria-valuetext", speedPx() + " pixels per second");
+    }
+
+    function updateScanBadge(){
+        scanBadge.textContent = "AUTO · " + speedPx() + " px/s";
+    }
+
+    // Each scanned line is one kernel high: the rows the median filter already blends
+    function lineStep(){
+        let k = parseInt(kernelEl.value, 10);
+        if(!isFinite(k) || k < 1) k = 1;
+        if(k > 15) k = 15;
+        return {k: k, half: Math.floor(k / 2), rows: Math.max(1, Math.ceil(H / k))};
+    }
+
+    function gridCount(){
+        const el = document.getElementById("quadrantsVal");
+        const n = el ? parseInt(el.textContent, 10) : 1;
+        return (isFinite(n) && n > 0) ? n : 1;
+    }
+
+    function fmtSeconds(sec){
+        if(!isFinite(sec) || sec <= 0) return "—";
+        if(sec < 60){
+            const v = sec < 10 ? sec.toFixed(1) : String(Math.round(sec));
+            return "≈ " + v + " s";
+        }
+        let m = Math.floor(sec / 60);
+        let s = Math.round(sec - m * 60);
+        if(s === 60){ m += 1; s = 0; }
+        if(m < 60) return s ? ("≈ " + m + " min " + s + " s") : ("≈ " + m + " min");
+        const h = Math.floor(m / 60);
+        m -= h * 60;
+        return m ? ("≈ " + h + " h " + m + " min") : ("≈ " + h + " h");
+    }
+
+    // The sweep reads W pixels per line after a pause between lines. Every block is
+    // shown enlarged at 320 × 240, so one block always takes the same time.
+    function updateEstimate(){
+        const lines = lineStep().rows;
+        const perBlock = lines * (W / speedPx()) + Math.max(0, lines - 1) * (LINE_PAUSE_MS / 1000);
+        const count = gridCount();
+        if(estBlock) estBlock.textContent = fmtSeconds(perBlock);
+        if(estAllLabel) estAllLabel.textContent = "All " + count + (count === 1 ? " block" : " blocks");
+        if(estTotal) estTotal.textContent = fmtSeconds(perBlock * count);
+    }
+
+    function snapshotFrame(){
+        if(!hasImage()) return null;
+        try{ return ctx.getImageData(0, 0, W, H).data; }
+        catch(err){ return null; }
+    }
+
+    // Automatic reading only runs with the switch on, an image loaded and a block
+    // selected: it reads the enlarged block, then stops when the block is cleared.
+    function scanReady(){
+        return autoOn && !scanPaused && hasImage() && hasSelection();
+    }
+
+    function beginLine(){
+        if(!scanReady()) return;
+        const step = lineStep();
+        scanRows = step.rows;
+        if(scanRow >= scanRows) scanRow = 0;
+        scanY = Math.min(H - 1, scanRow * step.k + step.half);
+        scanXf = 0;
+        scanX = -1;
+        scanSnapshot = snapshotFrame();
+        if(!scanSnapshot || !ensureAudio()){ stopScan(); return; }
+        if(!sounding) startSounding(); else rampGain(0.1, 0.02);
+        scanBadge.hidden = false;
+        updateScanBadge();
+        scanLast = performance.now();
+        scanTimer = setTimeout(scanTick, 0);
+    }
+
+    function scanTick(){
+        scanTimer = null;
+        if(!scanReady()) return;
+        const now = performance.now();
+        let dt = now - scanLast;
+        scanLast = now;
+        if(!isFinite(dt) || dt < 0) dt = 0;
+        if(dt > 200) dt = 200;
+        scanXf += speedPx() * dt / 1000;
+        if(scanXf > W - 1) scanXf = W - 1;
+        const nx = Math.floor(scanXf);
+        if(nx !== scanX && scanSnapshot){
+            scanX = nx;
+            const info = levelFromFrame(scanSnapshot, nx, scanY);
+            if(info) emitNote(info, nx, scanY);
+        }
+        if(scanX >= W - 1){ endLine(); return; }
+        scanTimer = setTimeout(scanTick, 16);
+    }
+
+    function endLine(){
+        // One full pass done: stop playing instead of looping
+        if(scanRow >= scanRows - 1){ finishScan(); return; }
+        // Short break between lines: the tone fades out, then the next line starts
+        if(actx) rampGain(0, 0.12);
+        scanTimer = setTimeout(() => {
+            scanTimer = null;
+            if(!scanReady()) return;
+            scanRow++;
+            beginLine();
+        }, LINE_PAUSE_MS);
+    }
+
+    // The whole selected block has been read once: fade out and stay ready
+    function finishScan(){
+        if(scanTimer){ clearTimeout(scanTimer); scanTimer = null; }
+        if(actx) rampGain(0, 0.12);
+        stage.classList.remove("is-scanning");
+        scanBadge.hidden = true;
+        scanBadge.textContent = "";
+        showScanHint("");
+        announce("Reading finished. Select a block to start listening.");
+        scanSnapshot = null;
+        scanRow = 0;
+        lastAnnouncedBlock = "";
+        // stop the oscillator after the fade, so there is no click at the end
+        setTimeout(() => {
+            if(!stage.classList.contains("is-scanning")) stopSounding();
+        }, 180);
+    }
+
+    // Small guidance while the switch is on but nothing is being read yet
+    function showScanHint(text){
+        scanHint.textContent = text || "";
+        scanHint.hidden = !text;
+    }
+
+    function announce(msg){
+        if(scanLive.textContent !== msg) scanLive.textContent = msg;
+    }
+
+    function selectedBlockText(){
+        const cells = document.querySelectorAll(".grid-cell");
+        let i = -1;
+        cells.forEach((el, k) => { if(el.classList.contains("is-selected")) i = k; });
+        return (i < 0) ? "" : (i + 1) + " of " + cells.length;
+    }
+
+    function startScan(){
+        if(!autoOn) return;
+        if(scanTimer){ clearTimeout(scanTimer); scanTimer = null; }
+        scanRow = 0;
+        scanPaused = false;
+
+        // Needs an image and a selected block: otherwise stay on but idle
+        if(!hasImage() || !hasSelection()){
+            const wasScanning = stage.classList.contains("is-scanning");
+            stopScan();
+            if(hasImage() && !hasSelection()){
+                showScanHint("Select a block to start");
+                announce(wasScanning
+                    ? "Reading stopped. Select a block to start listening."
+                    : "Select a grid block to start listening.");
+            }
+            return;
+        }
+
+        stage.classList.add("is-scanning");
+        showScanHint("Esc to stop");
+        const blockTxt = selectedBlockText();
+        if(blockTxt !== lastAnnouncedBlock){
+            lastAnnouncedBlock = blockTxt;
+            announce("Reading block " + blockTxt + " at " + speedPx() + " pixels per second.");
+        }
+        beginLine();
+    }
+
+    function stopScan(){
+        if(scanTimer){ clearTimeout(scanTimer); scanTimer = null; }
+        scanPaused = false;
+        scanSnapshot = null;
+        scanRow = 0;
+        lastAnnouncedBlock = "";
+        stage.classList.remove("is-scanning");
+        scanBadge.hidden = true;
+        scanBadge.textContent = "";
+        scanHint.hidden = true;
+        scanHint.textContent = "";
+        stopSounding();
+    }
+
+    function suspendScan(){
+        if(scanTimer){ clearTimeout(scanTimer); scanTimer = null; }
+        scanPaused = true;
+        lastAnnouncedBlock = "";
+        stage.classList.remove("is-scanning");
+        scanBadge.hidden = true;
+        scanHint.hidden = true;
+        stopSounding();
+    }
+
+    function resumeScan(){
+        if(!autoOn || !scanPaused) return;
+        startScan();
+    }
+
+    function setAuto(on){
+        autoOn = !!on;
+        if(autoEl.checked !== autoOn) autoEl.checked = autoOn;
+        syncHint();
+        syncSpeedLabel();
+
+        if(autoOn){
+            if(!hasImage()){
+                scanLive.textContent = "Automatic reading on. Load an image to hear it.";
+            } else if(!hasSelection()){
+                scanLive.textContent = "Automatic reading on. Select a grid block to start listening.";
+            } else {
+                scanLive.textContent = "Automatic reading on, " + speedPx() + " pixels per second.";
+            }
+            startScan();
+        } else {
+            scanLive.textContent = "Automatic reading off.";
+            stopScan();
+        }
+    }
+
+    // Panel B can change under the sweep (new image, chosen block, filter change).
+    // The grid repaints a crop ~80 ms after a click, so re-target a little later.
+    function retargetScan(){
+        if(!autoOn) return;
+        setTimeout(() => { if(autoOn && !scanPaused) startScan(); }, 140);
+    }
+
+    if(autoEl) autoEl.addEventListener("change", () => setAuto(autoEl.checked));
+
+    if(speedEl){
+        speedEl.addEventListener("input", () => {
+            syncSpeedLabel();
+            if(autoOn) updateScanBadge();
+            updateEstimate();
+        });
+        syncSpeedLabel();
+    }
+
+    if(kernelEl) kernelEl.addEventListener("input", updateEstimate);
+
+    document.addEventListener("click", (e) => {
+        if(e.target && e.target.closest && e.target.closest(".grid-cell")) retargetScan();
+    });
+
+    const quadrantEl = document.getElementById("quadrants");
+    if(quadrantEl) quadrantEl.addEventListener("input", () => {
+        retargetScan();
+        updateEstimate();
+    });
+
+    // The hint only shows once an image exists (the frame shows "No input" otherwise)
+    syncHint();
+    updateEstimate();
+    const drawOriginal = window.drawImageToCanvas;
+    if(typeof drawOriginal === "function"){
+        window.drawImageToCanvas = function(){
+            const result = drawOriginal.apply(this, arguments);
+            syncHint();
+            retargetScan();
+            updateEstimate();
+            return result;
+        };
+    }
+})();
+</script>
+
+<script>
+// ===== Accessibility helpers (added, app logic untouched) =====
+(function(){
+    // Drop the "?" note when the pointer/keyboard leaves it or Esc is pressed
+    const pops = document.querySelectorAll(".help-pop");
+
+    document.querySelectorAll(".help").forEach(btn => {
+        const pop = btn.nextElementSibling;
+        if (!pop) return;
+        btn.addEventListener("click", () => {
+            const isOpen = pop.classList.contains("open");
+            pops.forEach(p => p.classList.remove("open"));
+            if (!isOpen) pop.classList.add("open");
+        });
+        btn.addEventListener("blur", () => pop.classList.remove("open"));
+    });
+
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape") pops.forEach(p => p.classList.remove("open"));
+    });
+
+    document.addEventListener("click", e => {
+        if (!e.target.closest(".help")) pops.forEach(p => p.classList.remove("open"));
+    });
+
+    // The dropzone behaves like a button for keyboard users
+    const dz = document.getElementById("dropzone");
+    if (dz) {
+        dz.addEventListener("keydown", e => {
+            if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+                e.preventDefault();
+                dz.click();
+            }
+        });
+    }
+})();
+</script>
+<script>
+// ===== Drop anywhere + paste from the clipboard (additive) =====
+// Clicking the dropzone is the only action that opens the Windows file dialog,
+// and on some USB Wi-Fi adapters that idle moment can cost the link a few
+// seconds. These two extra paths load an image without the dialog.
+(function(){
+    const dz = document.getElementById("dropzone");
+    if (!dz || typeof window.drawImageToCanvas !== "function") return;
+
+    let depth = 0;                      // dragenter/dragleave counter (children fire too)
+
+    function hasFiles(e){
+        const dt = e.dataTransfer;
+        if (!dt) return false;
+        if (dt.types) return Array.prototype.indexOf.call(dt.types, "Files") !== -1;
+        return true;
+    }
+
+    function mark(on){ dz.classList.toggle("dragover", on); }
+
+    function isImage(file){ return !!file && /^image\//.test(file.type || ""); }
+
+    function loadFile(file, okMsg){
+        if (!isImage(file)) {
+            if (typeof showStatus === "function") showStatus("That file is not an image", 2200);
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(ev){
+            const img = new Image();
+            img.onload = function(){
+                window.drawImageToCanvas(img);
+                // applyFilter() hides #status 50 ms after the draw: speak afterwards
+                if (okMsg && typeof showStatus === "function") setTimeout(() => showStatus(okMsg, 1600), 140);
+            };
+            img.onerror = function(){ if (typeof showStatus === "function") showStatus("Could not read that image", 2200); };
+            img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    document.addEventListener("dragenter", e => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        depth += 1;
+        mark(true);
+    });
+
+    document.addEventListener("dragover", e => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();             // never let the browser navigate to the file
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+        mark(true);
+    });
+
+    document.addEventListener("dragleave", e => {
+        if (!hasFiles(e)) return;
+        depth = Math.max(0, depth - 1);
+        if (depth === 0) mark(false);
+    });
+
+    document.addEventListener("drop", e => {
+        if (e.defaultPrevented) { depth = 0; mark(false); return; }   // the dropzone already took it
+        e.preventDefault();
+        depth = 0;
+        mark(false);
+        const dt = e.dataTransfer;
+        if (!dt || !dt.files || !dt.files.length) return;
+        loadFile(Array.prototype.find.call(dt.files, isImage) || dt.files[0], "Image loaded");
+    });
+
+    document.addEventListener("paste", e => {
+        const t = e.target;
+        if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+        const files = (e.clipboardData && e.clipboardData.files) || [];
+        const file = Array.prototype.find.call(files, isImage);
+        if (!file) return;
+        e.preventDefault();
+        loadFile(file, "Image pasted");
+    });
+})();
+</script>
+</body>
+</html>
