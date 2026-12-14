@@ -9,14 +9,14 @@ On this page, you can **test images** and see how HandSight converts visual info
 
 ---
 
-## ♿ Purpose
+## Purpose
 
 HandSight converts visual intensity information into **touch-based feedback**, helping users perceive scenes non-visually.  
 The user explores a scene through touch, while the system provides corresponding **vibratory feedback**, allowing perception of visual structures via non-visual modalities.
 
 ---
 
-## 👁️ From Vision to Touch
+## From Vision to Touch
 
 The comparison below illustrates how a visual scene is transformed into a perceptible representation by the system, and how finger-based and stylus-based interaction methods influence the resulting perceptual resolution.
 
@@ -46,7 +46,7 @@ https://rafaelbr.github.io/handsight/
 
 ---
 
-## 🧠 Concept
+## Concept
 
 HandSight follows a **sensory substitution** approach:
 
@@ -69,7 +69,7 @@ The user interacts via touch on a screen, while the system conveys the underlyin
 
 ---
 
-## 🚀 Applications
+## Applications
 
 - Assistive technology for blind users
 - Sensory substitution research
@@ -77,7 +77,7 @@ The user interacts via touch on a screen, while the system conveys the underlyin
 
 ---
 
-## 🛠️ Hardware
+## Hardware
 
 - **ESP32-S3 CAM development board**
 - Display module TFT LCD 2.4” ILI9341 with touchscreen (used for touch-based exploration)
@@ -86,7 +86,7 @@ The user interacts via touch on a screen, while the system conveys the underlyin
 
 ---
 
-## 🔌 Pinout
+## Pinout
 
 The following diagram shows the pinout configuration used in the HandSight prototype, including the ESP32-S3 CAM, TFT touchscreen, pushbutton, and vibration output.
 
@@ -117,12 +117,12 @@ The following diagram shows the pinout configuration used in the HandSight proto
 
 ---
 
-## ⚠️ Disclaimer
+## Disclaimer
 
 HandSight is an experimental assistive technology prototype.
 
 ---
 
-## 📄 License
+## License
 
 This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
