@@ -58,7 +58,7 @@ The user interacts via touch on a screen, while the system conveys the underlyin
 
 ---
 
-## ⚙️ How HandSight Works
+## How HandSight Works
 
 1. The camera captures the visual scene when the user presses the capture button.
 2. The frame is converted to grayscale, downscaled, and the sharpness of the frame is automatically verified using Laplacian variance. If the image is not sharp enough, the system automatically captures new frames until the sharpest one is found.
